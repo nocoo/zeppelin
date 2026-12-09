@@ -1,7 +1,7 @@
 ---
 
 name: zeppelin-standard-views
-description: Render and publish reproducible Zeppelin spacecraft standard views from a Blender file, with geometry, camera, source hashes and verified Hexly CDN manifests. Use for fleet assets and replacing their render sets.
+description: "Render seven reproducible Blender standard views and publish verified Hexly CDN manifests for Zeppelin fleet assets."
 ---
 
 # Zeppelin standard views
