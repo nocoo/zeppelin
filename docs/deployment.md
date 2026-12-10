@@ -1,6 +1,6 @@
 # 部署与本地入口
 
-生产域名 **https://zeppelin.hexly.ai**，Worker 名称 `zeppelin`。`wrangler.jsonc` 使用 Custom Domain，由 Cloudflare 管理 DNS 和证书；不额外启用 workers.dev 或预览域名。页面通过 Workers Static Assets 提供，舰船大图继续使用已有 R2/CDN，不需要新增存储或运行时密钥。
+生产域名 **https://zeppelin.hexly.ai**，Worker 名称 `zeppelin`。`cloudflare.config.ts` 使用 Custom Domain，由 Cloudflare 管理 DNS 和证书；不额外启用 workers.dev 或预览域名。页面通过 Workers Static Assets 提供，舰船大图继续使用已有 R2/CDN，不需要新增存储或运行时密钥。
 
 `GET /api/live` 与 `HEAD /api/live` 返回无缓存 JSON，兼容 Hexly 监控：
 
@@ -13,7 +13,7 @@
 }
 ```
 
-构建从**实际检出的提交**生成 `dist/api/live.json`；不读取 Release 事件的 `GITHUB_SHA`，避免版本错报。Worker 显式处理健康路由，其他方法返回 405；元数据缺失返回 503。未知 API、缺失静态资源返回 404，不能被首页回退掩盖。Vite 开发域名同样支持 `/api/live`。
+构建从**实际检出的提交**生成 `.cloudflare/output/v1/workers/default/assets/api/live.json`；不读取 Release 事件的 `GITHUB_SHA`，避免版本错报。Worker 显式处理健康路由，其他方法返回 405；元数据缺失返回 503。未知 API、缺失静态资源返回 404，不能被首页回退掩盖。Vite 开发域名同样支持 `/api/live`。
 
 - **CI**：main push、PR、手动执行；复用 `nocoo/base-ci` 的 `quality.yml`、`test-job.yml` 和 `workflow-lint.yml`，全部固定至其他项目同用的完整 SHA `ac635753a869cb85fad1f52aae4ccbd6119f3cae`。执行资产门禁、单元测试、安全扫描、构建、Worker 打包检查和桌面/手机浏览器测试。原生 JS 项目没有独立 TypeScript 或 lint 配置，按 base-ci 契约明确说明，不使用空命令充当检查。
 - **Release**：main 的 CI 成功后自动触发；复用 `deploy-worker.yml`。共享工作流验证 CI 来源、成功状态和当前 main 提交，重新检出已验证 SHA 后构建部署。并发锁 `zeppelin-production` 串行发布，失败或过期 CI 不部署。
@@ -28,7 +28,7 @@ gh workflow run release.yml -R nocoo/zeppelin -f source-run-id=<成功的CI运�
 npm run verify:production
 ```
 
-本地检查 Worker 使用 `npm run build && npm run dev:worker`（17052）；日常 Vite 开发域名仍是 7052。`dist/` 可作静态构件，但生产健康接口需要同时部署 `worker.js` 与 Wrangler 配置。
+本地检查 Worker 使用 `npm run dev:worker`（`cf dev`，17052）；日常 Vite 开发域名仍是 7052。`npm run build` 输出 Build Output v1 构件至 `.cloudflare/output/v1/workers/default/`，包含 `worker.js`、`assets/` 与 `worker.config.json`，本地可用 `npm run deploy:check`（`cf deploy --prebuilt --dry-run`）验证打包。
 
 ## 本地入口
 

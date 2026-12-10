@@ -2,6 +2,8 @@ import { defineConfig } from "vite";
 import { execFileSync } from "node:child_process";
 import manifest from "./package.json" with { type: "json" };
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 function releaseMetadata() {
   // Release workflows check out the proven SHA; their GITHUB_SHA may refer to a different event.
   const metadata = () =>
@@ -29,6 +31,7 @@ function releaseMetadata() {
       });
     },
     generateBundle() {
+      if (this.environment?.name !== "client") return;
       this.emitFile({
         type: "asset",
         fileName: "api/live.json",
@@ -40,7 +43,7 @@ function releaseMetadata() {
 
 export default defineConfig({
   base: "./",
-  plugins: [releaseMetadata()],
+  plugins: [releaseMetadata(), cloudflare()],
   server: {
     host: "127.0.0.1",
     port: 7052,

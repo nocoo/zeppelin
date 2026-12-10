@@ -5,25 +5,28 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "node scripts/validate.mjs && vite build",
+    "cf:typegen": "cf workers types",
+    "build": "node scripts/validate.mjs && cf build",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "cf workers types && tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "preview": "vite preview --host 127.0.0.1",
     "check": "node scripts/validate.mjs && node --test tests/*.test.mjs",
     "assets:verify": "node scripts/verify-cdn.mjs",
     "hooks:install": "git config core.hooksPath .githooks",
-    "deploy:check": "wrangler deploy --dry-run --outdir .local/worker-bundle",
+    "deploy": "cf deploy --prebuilt",
+    "deploy:check": "cf deploy --prebuilt --dry-run",
     "verify:production": "node scripts/verify-deployment.mjs",
-    "dev:worker": "wrangler dev --local --inspector-port 0"
+    "dev:worker": "cf dev -- --host 127.0.0.1 --port 17052 --strictPort"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@cloudflare/vite-plugin": "2.0.0",
     "@types/three": "^0.187.0",
+    "cf": "1.0.0",
     "sharp": "0.35.6",
     "typescript": "^7.0.2",
-    "vite": "^7.3.7",
-    "wrangler": "^4.171.0"
+    "vite": "^7.3.7"
   },
   "packageManager": "npm@11.19.0",
   "dependencies": {

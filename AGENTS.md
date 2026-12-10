@@ -1,13 +1,14 @@
 # Zeppelin
 
-Fleet archive built with Vite, plain JS/CSS, and Three.js, hosted on a Cloudflare Worker (`worker.js` + `wrangler.jsonc`).
+Fleet archive built with Vite, plain JS/CSS, and Three.js, hosted on a Cloudflare Worker (`worker.js` + `cloudflare.config.ts`, deployed with `cf` CLI + Build Output v1).
 Docs: [README](README.md) · [Assets](docs/assets.md) · [Deployment](docs/deployment.md) · [Fleet Spec](docs/fleet-spec.md) · [Retrospective](Retrospective.md)
 
 ## Commands & Pitfalls
 
 - Setup: `npm ci` and `npm run hooks:install` (sets `core.hooksPath` to `.githooks`).
-- Dev/Worker: `npm run dev` (strict port, not with `preview`); `npm run build && npm run dev:worker` for Worker.
-- Checks: `npm run check` (L1), `npm run lint` (S2), `npm run typecheck` (S1 `checkJs`), `npm run deploy:check` (P1).
+- Dev/Worker: `npm run dev` (strict port `:7052`, not with `preview`); `npm run dev:worker` (`cf dev -- --host 127.0.0.1 --port 17052 --strictPort`) for local Worker runtime.
+- Build/Types: `npm run cf:typegen` (`cf workers types` -> `.cloudflare/types/index.d.ts`), `npm run build` (`validate.mjs` + `cf build` -> `.cloudflare/output/v1/workers/default/`).
+- Checks: `npm run check` (L1), `npm run lint` (S2), `npm run typecheck` (S1 `cf workers types` + `checkJs` across `tsconfig.json` & `tsconfig.worker.json`), `npm run deploy:check` (P1 `cf deploy --prebuilt --dry-run`).
 - `npm run verify:production` is a post-deploy live probe only.
 
 ## Invariants
@@ -17,7 +18,7 @@ Docs: [README](README.md) · [Assets](docs/assets.md) · [Deployment](docs/deplo
 - Commit only source, config, receipts, and `<= 640x640` (`<= 100 KB`) WebP thumbnails; never commit GLB/Blender/HD files or bundle GLB.
 - Preserve published asset URLs, hashes, receipts, and changelog history; keep known and planned vessel statuses distinct.
 - Keep CI lean (critical smoke checks only; no vessel/view matrix) with full 40-char SHA workflow pins.
-- Pushing `main` auto-deploys via [pipeline.yml](.github/workflows/pipeline.yml) (`D1`–`D5`, reusing `zeppelin-static-site`); releases/CDN need auth.
+- Pushing `main` auto-deploys via [pipeline.yml](.github/workflows/pipeline.yml) (`D1`–`D5` with `deploy-cli: cf`, reusing B1 `.cloudflare/output` artifact `cf-output-<sha>`); releases/CDN need auth.
 
 ## Quality Exceptions
 
@@ -34,5 +35,5 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 ## Resources & Isolation
 
 - Dev: `https://zeppelin.dev.hexly.ai` (`:7052`), Vite `strictPort: true`.
-- Worker: `127.0.0.1:17052` (`.local/worker-bundle`), serves `dist/` + `/api/live`.
+- Worker: `127.0.0.1:17052` (`cf dev`, Build Output v1 at `.cloudflare/output/v1/workers/default/`), serves static assets + `/api/live`.
 - Prod/CDN: `https://zeppelin.hexly.ai` & `https://h.no.mt`, read-only unless authorized.
