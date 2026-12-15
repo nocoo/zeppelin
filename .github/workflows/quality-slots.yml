@@ -26,7 +26,7 @@ jobs:
       - uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
         with:
           package-manager: npm
-          npm-version: ${{ env.NPM_VERSION }}
+          runtime-version: ${{ env.NPM_VERSION }}
           node-version: ${{ env.NODE_VERSION }}
           install-policy: project
       - run: npm run typecheck
@@ -45,7 +45,7 @@ jobs:
       - uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
         with:
           package-manager: npm
-          npm-version: ${{ env.NPM_VERSION }}
+          runtime-version: ${{ env.NPM_VERSION }}
           node-version: ${{ env.NODE_VERSION }}
           install-policy: blocked
       - run: npm run lint
@@ -109,7 +109,7 @@ jobs:
       - uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
         with:
           package-manager: npm
-          npm-version: ${{ env.NPM_VERSION }}
+          runtime-version: ${{ env.NPM_VERSION }}
           node-version: ${{ env.NODE_VERSION }}
           install-policy: project
       - run: npm run build
@@ -132,7 +132,7 @@ jobs:
       - uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
         with:
           package-manager: npm
-          npm-version: ${{ env.NPM_VERSION }}
+          runtime-version: ${{ env.NPM_VERSION }}
           node-version: ${{ env.NODE_VERSION }}
           install-policy: project
       - run: npm run check
