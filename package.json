@@ -26,7 +26,7 @@
     "cf": "1.0.0",
     "sharp": "0.35.6",
     "typescript": "^7.0.2",
-    "vite": "^7.3.7"
+    "vite": "^7.3.8"
   },
   "packageManager": "npm@11.19.0",
   "dependencies": {
