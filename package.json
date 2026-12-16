@@ -20,7 +20,7 @@
     "dev:worker": "cf dev -- --host 127.0.0.1 --port 17052 --strictPort"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@cloudflare/vite-plugin": "2.0.0",
     "@types/three": "^0.187.0",
     "cf": "1.1.0",
