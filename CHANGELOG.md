@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.6 — 2026-12-19
+
+- Bump pinned `nocoo/base-ci` workflows and actions to `v2026.27` (`a8a318475855`) and Node.js to `26.15.1` (addresses CVE-2026-143945).
+
 ## 1.1.0 — 2026-09-19
 
 - Publish finalized YS-01A and YS-02A specifications, standard images and Blender-based 3D previews, including interior and loading scenes.
