@@ -38,11 +38,11 @@ YS-01A、YS-02A 已设计定型，尺寸与载运参数来自定稿模型及验�
 
 ## 开发
 
-使用 `.node-version` 指定的 Node.js 26.15.1 与 npm 11.19.0。
+使用 Bun 1.5.0（`cf` CLI 另需 `.node-version` 指定的 Node.js 26.15.1）。
 
 ```sh
-npm ci
-npm run dev
+bun install --frozen-lockfile --ignore-scripts
+bun run dev
 ```
 
 Vite 固定监听 `127.0.0.1:7052`。本机配置 Caddy 后，日常入口为 [zeppelin.dev.hexly.ai](https://zeppelin.dev.hexly.ai)。`dev` 与 `preview` 不可同时占用此端口。
@@ -50,8 +50,8 @@ Vite 固定监听 `127.0.0.1:7052`。本机配置 Caddy 后，日常入口为 [z
 开发服务器支持 `?assets=offline`，明确提示后读取 Git 中的缩略图。生产构建始终使用经过核实的 CDN 资源；失败时显示错误和重试按钮，不自动降级为缩略图。
 
 ```sh
-npm run build
-npm run preview
+bun run build
+bun run preview
 ```
 
 Cloudflare Worker 托管静态页面并提供 `/api/live`。部署、健康接口、生产验证和本地 Worker 入口见[部署说明](docs/deployment.md)。
@@ -59,12 +59,12 @@ Cloudflare Worker 托管静态页面并提供 `/api/live`。部署、健康接�
 ## 测试
 
 ```sh
-npm run check
-npm run build
-npm run assets:verify
+bun run check
+bun run build
+bun run assets:verify
 ```
 
-`check` 验证目录、资产与 Node 单元测试。`assets:verify` 单独检查远程 CDN 资产，需要网络。
+`check` 验证目录、资产与 Bun 单元测试。`assets:verify` 单独检查远程 CDN 资产，需要网络。
 
 ## 技术栈
 
@@ -74,7 +74,7 @@ npm run assets:verify
 | Three.js                           | 按需加载的舰船与场景 3D 预览   |
 | Cloudflare Workers / Static Assets | 页面托管与健康接口             |
 | R2 / CDN                           | 不可变模型、高清图片与品牌素材 |
-| Node.js                            | 数据验证与单元测试             |
+| Bun 1.5 / Node.js                  | 工具链、测试与 `cf` CLI 运行时 |
 | Blender                            | 舰船模型与标准视图的上游制作   |
 
 ## 文档

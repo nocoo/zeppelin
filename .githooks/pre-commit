@@ -1,3 +1,29 @@
 #!/bin/sh
 set -eu
-node scripts/guard-files.mjs --staged
+
+repo_root="$(pwd)"
+bun fmt --staged --no-script
+bun lint --staged --no-script --max-warnings=0
+bun scripts/guard-files.mjs --staged
+
+snap="$(mktemp -d "${TMPDIR:-/tmp}/zeppelin-precommit-XXXXXX")"
+trap 'rm -rf "$snap"' EXIT
+git checkout-index --all --force --prefix="$snap/"
+if [ -d "$repo_root/node_modules" ]; then
+  ln -s "$repo_root/node_modules" "$snap/node_modules"
+fi
+if [ -d "$repo_root/.cloudflare" ]; then
+  ln -s "$repo_root/.cloudflare" "$snap/.cloudflare"
+fi
+
+bun check --no-script --cwd "$snap"
+if [ -f "$snap/.cloudflare/types/index.d.ts" ]; then
+  bun check --no-script --cwd "$snap" -p tsconfig.worker.json
+fi
+(cd "$snap" && bun test tests/*.test.mjs)
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "error: gitleaks is required by .githooks/pre-commit" >&2
+  exit 1
+fi
+gitleaks git --staged --no-banner --redact
