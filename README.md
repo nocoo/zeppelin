@@ -60,11 +60,12 @@ Cloudflare Worker 托管静态页面并提供 `/api/live`。部署、健康接�
 
 ```sh
 bun run check
+bun run verify
 bun run build
 bun run assets:verify
 ```
 
-`check` 验证目录、资产与 Bun 单元测试。`assets:verify` 单独检查远程 CDN 资产，需要网络。
+`check` 运行静态检查（格式、lint 与类型检查）；`verify` 验证目录、资产与 Bun 单元测试。`assets:verify` 单独检查远程 CDN 资产，需要网络。
 
 ## 技术栈
 

@@ -8,7 +8,7 @@ Docs: [README](README.md) · [Assets](docs/assets.md) · [Deployment](docs/deplo
 - Setup: `bun install --frozen-lockfile --ignore-scripts` and `bun run hooks:install` (sets `core.hooksPath` to `.githooks`).
 - Dev/Worker: `bun run dev` (strict port `:7052`, not with `preview`); `bun run dev:worker` (`cf dev -- --host 127.0.0.1 --port 17052 --strictPort`) for local Worker runtime.
 - Build/Types: `bun run cf:typegen` (`cf workers types` -> `.cloudflare/types/index.d.ts`, requires Node 22.23+/24.22+/26.12+), `bun run build` (`validate.mjs` + `cf build` -> `.cloudflare/output/v1/workers/default/`).
-- Checks: `bun run check` (L1 `validate.mjs` + `bun test`), `bun run test:coverage` (LCOV in `coverage/`), `bun run lint` / `bun run format` (S2 `bun lint` + `bun fmt`), `bun run typecheck` (S1 `cf workers types` + `bun check` across `tsconfig.json` & `tsconfig.worker.json`), `bun run deploy:check` (P1 `cf deploy --prebuilt --dry-run`).
+- Checks: `bun run check` (S1+S2 static: `format` + `lint` + `typecheck`), `bun run verify` (L1 `validate.mjs` + `bun test`), `bun run test:coverage` (LCOV in `coverage/`), `bun run lint` / `bun run format` (S2 `bun lint` + `bun fmt`), `bun run typecheck` (S1 `cf workers types` + `bun check` across `tsconfig.json` & `tsconfig.worker.json`), `bun run deploy:check` (P1 `cf deploy --prebuilt --dry-run`).
 - `bun run verify:production` is a post-deploy live probe only.
 
 ## Invariants

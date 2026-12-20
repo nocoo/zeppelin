@@ -59,12 +59,13 @@ A Cloudflare Worker hosts the static site and serves `/api/live`. See the [deplo
 ## Tests
 
 ```sh
-npm run check
-npm run build
-npm run assets:verify
+bun run check
+bun run verify
+bun run build
+bun run assets:verify
 ```
 
-`check` validates catalogue data, assets and Node unit tests. `assets:verify` separately checks remote CDN assets and requires network access.
+`check` runs static checks (format, lint, and typecheck); `verify` validates catalogue data, assets, and Bun unit tests. `assets:verify` separately checks remote CDN assets and requires network access.
 
 ## Stack
 
