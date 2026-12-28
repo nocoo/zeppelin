@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.9 — 2026-12-28
+
+- Retire legacy `/api/live` shim Worker (`worker.js`), `runWorkerFirst`, `tsconfig.worker.json`, and static `api/live.json`; `/api/live` now returns HTTP `301` to `/live.json` via `public/_redirects` at Cloudflare Static Assets with zero Worker invocations.
+- Update `scripts/verify-deployment.mjs` and unit tests to verify `/live.json` (`200`) and `/api/live` (`301 -> /live.json`).
+
 ## 1.2.8 — 2026-12-28
 
 - Emit static `GET /live.json` health endpoint at build output root with `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, and `X-Robots-Tag: noindex`, served directly by Cloudflare Static Assets (`runWorkerFirst: ["/api/live"]`) while keeping `/api/live` active.
