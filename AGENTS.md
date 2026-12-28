@@ -38,5 +38,5 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 ## Resources & Isolation
 
 - Dev: `https://zeppelin.dev.hexly.ai` (`:7052`), Vite `strictPort: true`.
-- Worker: `127.0.0.1:17052` (`cf dev`, Build Output v1 at `.cloudflare/output/v1/workers/default/`), serves static assets + `/api/live`.
+- Worker: `127.0.0.1:17052` (`cf dev`, Build Output v1 at `.cloudflare/output/v1/workers/default/`), serves static assets including `/live.json` (per `system1-live`, `runWorkerFirst: ["/api/live"]`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`) and keeps `/api/live` active.
 - Prod/CDN: `https://zeppelin.hexly.ai` & `https://h.no.mt`, read-only unless authorized.

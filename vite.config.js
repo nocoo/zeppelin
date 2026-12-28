@@ -15,11 +15,23 @@ function releaseMetadata() {
         encoding: "utf8",
       }).trim(),
     });
+  const staticLive = () =>
+    JSON.stringify({
+      status: "ok",
+      version: manifest.version,
+    });
   return {
     name: "release-metadata",
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        if (new URL(request.url, "http://localhost").pathname !== "/api/live") return next();
+        const pathname = new URL(request.url, "http://localhost").pathname;
+        if (pathname === "/live.json") {
+          response.setHeader("Content-Type", "application/json; charset=utf-8");
+          response.setHeader("Cache-Control", "no-store");
+          response.setHeader("X-Robots-Tag", "noindex");
+          return response.end(request.method === "HEAD" ? undefined : staticLive());
+        }
+        if (pathname !== "/api/live") return next();
         response.setHeader("Content-Type", "application/json; charset=utf-8");
         response.setHeader("Cache-Control", "no-store");
         if (!["GET", "HEAD"].includes(request.method)) {
@@ -32,6 +44,11 @@ function releaseMetadata() {
     },
     generateBundle() {
       if (this.environment?.name !== "client") return;
+      this.emitFile({
+        type: "asset",
+        fileName: "live.json",
+        source: staticLive(),
+      });
       this.emitFile({
         type: "asset",
         fileName: "api/live.json",

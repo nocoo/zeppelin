@@ -15,6 +15,16 @@ const get = async (path) => {
   assert.equal(response.status, 200, `${path}: HTTP ${response.status}`);
   return response;
 };
+const staticLive = await get("/live.json");
+assert.match(staticLive.headers.get("content-type"), /^application\/json;\s*charset=utf-8$/i);
+assert.match(staticLive.headers.get("cache-control"), /\bno-store\b/i);
+assert.match(staticLive.headers.get("x-robots-tag"), /\bnoindex\b/i);
+const rawStaticLive = await staticLive.text();
+assert.ok(Buffer.byteLength(rawStaticLive, "utf8") <= 4096, "/live.json exceeds 4096 bytes");
+assert.deepEqual(JSON.parse(rawStaticLive), {
+  status: "ok",
+  version: manifest.version,
+});
 const live = await get(`/api/live?revision=${revision}`);
 assert.match(live.headers.get("content-type"), /application\/json/);
 assert.equal(live.headers.get("cache-control"), "no-store");
