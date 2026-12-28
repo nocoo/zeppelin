@@ -1,6 +1,6 @@
 # Zeppelin
 
-Fleet archive built with Vite, plain JS/CSS, and Three.js, hosted on a Cloudflare Worker (`worker.js` + `cloudflare.config.ts`, deployed with `cf` CLI + Build Output v1).
+Fleet archive built with Vite, plain JS/CSS, and Three.js, hosted on Cloudflare Static Assets (`cloudflare.config.ts`, deployed with `cf` CLI + Build Output v1).
 Docs: [README](README.md) · [Assets](docs/assets.md) · [Deployment](docs/deployment.md) · [Fleet Spec](docs/fleet-spec.md) · [Retrospective](Retrospective.md)
 
 ## Commands & Pitfalls
@@ -8,7 +8,7 @@ Docs: [README](README.md) · [Assets](docs/assets.md) · [Deployment](docs/deplo
 - Setup: `bun install --frozen-lockfile --ignore-scripts` and `bun run hooks:install` (sets `core.hooksPath` to `.githooks`).
 - Dev/Worker: `bun run dev` (strict port `:7052`, not with `preview`); `bun run dev:worker` (`cf dev -- --host 127.0.0.1 --port 17052 --strictPort`) for local Worker runtime.
 - Build/Types: `bun run cf:typegen` (`cf workers types` -> `.cloudflare/types/index.d.ts`, requires Node 22.23+/24.22+/26.12+), `bun run build` (`validate.mjs` + `cf build` -> `.cloudflare/output/v1/workers/default/`).
-- Checks: `bun run check` (S1+S2 static: `format` + `lint` + `typecheck`), `bun run verify` (L1 `validate.mjs` + `bun test`), `bun run test:coverage` (LCOV in `coverage/`), `bun run lint` / `bun run format` (S2 `bun lint` + `bun fmt`), `bun run typecheck` (S1 `cf workers types` + `bun check` across `tsconfig.json` & `tsconfig.worker.json`), `bun run deploy:check` (P1 `cf deploy --prebuilt --dry-run`).
+- Checks: `bun run check` (S1+S2 static: `format` + `lint` + `typecheck`), `bun run verify` (L1 `validate.mjs` + `bun test`), `bun run test:coverage` (LCOV in `coverage/`), `bun run lint` / `bun run format` (S2 `bun lint` + `bun fmt`), `bun run typecheck` (S1 `cf workers types` + `bun check`), `bun run deploy:check` (P1 `cf deploy --prebuilt --dry-run`).
 - `bun run verify:production` is a post-deploy live probe only.
 
 ## Invariants
@@ -38,5 +38,5 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 ## Resources & Isolation
 
 - Dev: `https://zeppelin.dev.hexly.ai` (`:7052`), Vite `strictPort: true`.
-- Worker: `127.0.0.1:17052` (`cf dev`, Build Output v1 at `.cloudflare/output/v1/workers/default/`), serves static assets including `/live.json` (per `system1-live`, `runWorkerFirst: ["/api/live"]`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`) and keeps `/api/live` active.
+- Static Assets: `127.0.0.1:17052` (`cf dev`, Build Output v1 at `.cloudflare/output/v1/workers/default/`), serves static assets including `/live.json` (per `system1-live`, 0 Worker invocations, `Cache-Control: no-store`, `X-Robots-Tag: noindex`) and redirects legacy `/api/live` (`301 -> /live.json` via `public/_redirects`).
 - Prod/CDN: `https://zeppelin.hexly.ai` & `https://h.no.mt`, read-only unless authorized.

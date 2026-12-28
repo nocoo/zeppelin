@@ -1,15 +1,12 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import manifest from "../package.json" with { type: "json" };
 
 const origin = new URL(process.env.DEPLOY_URL || "https://zeppelin.hexly.ai");
-const revision = execFileSync("git", ["rev-parse", "HEAD"], {
-  encoding: "utf8",
-}).trim();
 const get = async (path) => {
   const response = await fetch(new URL(path, origin), {
     cache: "no-store",
+    redirect: "error",
     signal: AbortSignal.timeout(15_000),
   });
   assert.equal(response.status, 200, `${path}: HTTP ${response.status}`);
@@ -25,15 +22,17 @@ assert.deepEqual(JSON.parse(rawStaticLive), {
   status: "ok",
   version: manifest.version,
 });
-const live = await get(`/api/live?revision=${revision}`);
-assert.match(live.headers.get("content-type"), /application\/json/);
-assert.equal(live.headers.get("cache-control"), "no-store");
-assert.deepEqual(await live.json(), {
-  status: "ok",
-  name: manifest.name,
-  version: manifest.version,
-  revision,
+const legacyLive = await fetch(new URL("/api/live", origin), {
+  cache: "no-store",
+  redirect: "manual",
+  signal: AbortSignal.timeout(15_000),
 });
+assert.equal(legacyLive.status, 301, `/api/live: expected HTTP 301, got ${legacyLive.status}`);
+assert.match(
+  legacyLive.headers.get("location") ?? "",
+  /^(?:https:\/\/[^/]+)?\/live\.json$/i,
+  `Unexpected /api/live redirect location: ${legacyLive.headers.get("location")}`,
+);
 const html = await (await get("/")).text();
 assert.ok(html.includes('id="app"'), "Homepage is missing");
 const assets = [...html.matchAll(/(?:src|href)="([^"<>]+\.(?:js|css))"/g)].map((match) => match[1]);
@@ -56,5 +55,5 @@ assert.deepEqual(
   "Published fleet manifest differs from this release",
 );
 console.info(
-  `Verified ${origin.origin}: ${manifest.name} v${manifest.version}, revision ${revision}, homepage, compiled assets and fleet manifest`,
+  `Verified ${origin.origin}: ${manifest.name} v${manifest.version} (/live.json 200, /api/live 301), homepage, compiled assets and fleet manifest`,
 );

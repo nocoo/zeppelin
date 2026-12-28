@@ -17,9 +17,6 @@ if [ -d "$repo_root/.cloudflare" ]; then
 fi
 
 bun check --no-script --cwd "$snap"
-if [ -f "$snap/.cloudflare/types/index.d.ts" ]; then
-  bun check --no-script --cwd "$snap" -p tsconfig.worker.json
-fi
 (cd "$snap" && bun test tests/*.test.mjs)
 
 if ! command -v gitleaks >/dev/null 2>&1; then
