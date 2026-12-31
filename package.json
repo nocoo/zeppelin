@@ -27,7 +27,7 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.2.3",
     "@types/three": "^0.188.0",
-    "cf": "1.1.0",
+    "cf": "1.4.0",
     "sharp": "0.35.6",
     "vite": "^7.3.8"
   },
@@ -38,6 +38,6 @@
   "overrides": {
     "undici": "^7.30.1",
     "source-map-js": "1.2.2",
-    "ws": "^8.23.0"
+    "ws": "^8.23.4"
   }
 }
